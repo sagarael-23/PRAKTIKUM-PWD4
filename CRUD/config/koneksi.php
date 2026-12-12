@@ -1,0 +1,65 @@
+<?php
+// Konfigurasi koneksi database (sesuaikan dengan server Anda)
+$host = 'localhost';
+$db   = 'db_perpustakaan';
+$user = 'root';
+$pass = '';
+
+date_default_timezone_set('Asia/Jakarta');
+
+try {
+    $pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8mb4", $user, $pass, [
+        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+} catch (PDOException $e) {
+    die('<h3>Koneksi database gagal</h3><p>' . htmlspecialchars($e->getMessage()) .
+        '</p><p>Pastikan MySQL menyala dan <code>database.sql</code> sudah di-import.</p>');
+}
+
+if (session_status() === PHP_SESSION_NONE) session_start();
+
+function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function set_flash($type, $msg) { $_SESSION['flash'] = ['type' => $type, 'msg' => $msg]; }
+
+// Status stok -> [label, css-class]
+function status_stok(int $stok): array {
+    if ($stok <= 0) return ['Habis', 'danger'];
+    if ($stok <= 2) return ['Menipis', 'warn'];
+    return ['Tersedia', 'ok'];
+}
+
+// Warna gradien unik per kategori (konsisten)
+function warna_kategori(string $kat): string {
+    $h = crc32(strtolower($kat)) % 360;
+    return "linear-gradient(135deg, hsl($h 75% 58%), hsl(" . (($h + 40) % 360) . " 80% 48%))";
+}
+
+function tanggal_id(): string {
+    $hari  = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    $bulan = [1=>'Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    return $hari[date('w')] . ', ' . date('j') . ' ' . $bulan[(int)date('n')] . ' ' . date('Y');
+}
+
+// Ikon SVG inline (tanpa library eksternal)
+function icon(string $n, int $s = 20): string {
+    $p = [
+      'dashboard'=>'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',
+      'book'=>'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      'plus'=>'<path d="M12 5v14M5 12h14"/>',
+      'search'=>'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+      'edit'=>'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+      'trash'=>'<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+      'menu'=>'<path d="M3 6h18M3 12h18M3 18h18"/>',
+      'sun'=>'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      'moon'=>'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+      'alert'=>'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+      'check'=>'<path d="M20 6 9 17l-5-5"/>',
+      'layers'=>'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+      'x'=>'<path d="M18 6 6 18M6 6l12 12"/>',
+      'back'=>'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+      'ban'=>'<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+      'info'=>'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+    ];
+    return '<svg class="ic" width="'.$s.'" height="'.$s.'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($p[$n] ?? '').'</svg>';
+}

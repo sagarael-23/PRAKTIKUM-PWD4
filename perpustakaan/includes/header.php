@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/koneksi.php';
+require_once __DIR__ . '/../config/auth.php';
+$u = $_SESSION['user'] ?? ['nama' => 'Tamu', 'username' => 'tamu', 'email' => ''];
 $halaman_aktif = $halaman_aktif ?? '';
 ?>
 <!DOCTYPE html>
@@ -9,11 +11,12 @@ $halaman_aktif = $halaman_aktif ?? '';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($judul_halaman ?? 'Perpustakaan') ?> · Perpustakaan</title>
   <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/../assets/style.css') ?>">
 </head>
 <body>
 <div class="overlay" id="overlay"></div>
 
+<!-- SIDEBAR -->
 <aside class="sidebar" id="sidebar">
   <a href="index.php" class="logo">
     <span class="logo-mark"><?= icon('book', 22) ?></span>
@@ -25,6 +28,11 @@ $halaman_aktif = $halaman_aktif ?? '';
     <a href="index.php"  class="<?= $halaman_aktif === 'dashboard' ? 'active' : '' ?>"><?= icon('dashboard') ?><span>Dashboard</span></a>
     <a href="buku.php"   class="<?= $halaman_aktif === 'buku'      ? 'active' : '' ?>"><?= icon('layers') ?><span>Daftar Buku</span></a>
     <a href="tambah.php" class="<?= $halaman_aktif === 'tambah'    ? 'active' : '' ?>"><?= icon('plus') ?><span>Tambah Buku</span></a>
+  </nav>
+
+  <div class="menu-label" style="margin-top:22px">Akun</div>
+  <nav class="menu">
+    <a href="logout.php"><?= icon('logout') ?><span>Keluar</span></a>
   </nav>
 
   <div class="side-card">
@@ -51,7 +59,16 @@ $halaman_aktif = $halaman_aktif ?? '';
       <span class="ic-moon"><?= icon('moon') ?></span><span class="ic-sun"><?= icon('sun') ?></span>
     </button>
     <a href="tambah.php" class="btn btn-primary hide-mobile"><?= icon('plus', 18) ?> Buku Baru</a>
-    <div class="avatar" title="Administrator">AD</div>
+    <div class="user-menu" id="userMenu">
+      <button class="user-btn" id="btnUser" aria-haspopup="true">
+        <span class="avatar"><?= e(inisial($u['nama'])) ?></span>
+        <span class="user-info hide-mobile"><b><?= e($u['nama']) ?></b><small>@<?= e($u['username']) ?></small></span>
+      </button>
+      <div class="dropdown">
+        <div class="dd-head"><b><?= e($u['nama']) ?></b><small><?= e($u['email']) ?></small></div>
+        <a href="logout.php" class="dd-item danger"><?= icon('logout', 18) ?> Keluar</a>
+      </div>
+    </div>
   </header>
 
   <main class="content">

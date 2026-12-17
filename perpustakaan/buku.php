@@ -1,11 +1,15 @@
 <?php
+// READ - daftar buku + cari + filter kategori + ubah stok cepat
 $judul_halaman = 'Daftar Buku';
 $halaman_aktif = 'buku';
 require_once 'config/koneksi.php';
+require_once 'config/auth.php';
+wajib_login();
 
 $q   = trim($_GET['q'] ?? '');
 $kat = trim($_GET['kategori'] ?? '');
 
+// Ubah stok cepat (+/-) -> bagian dari UPDATE
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi_stok'])) {
     $ubah = $_POST['aksi_stok'] === 'tambah' ? 1 : -1;
     $pdo->prepare('UPDATE buku SET stok = GREATEST(stok + ?, 0) WHERE id = ?')->execute([$ubah, (int)($_POST['id'] ?? 0)]);

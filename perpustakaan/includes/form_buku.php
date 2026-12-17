@@ -1,4 +1,5 @@
 <?php
+// Variabel: $data, $errors, $mode ('tambah'|'edit')
 $kategori_list = ['Novel','Teknologi','Sains','Pengembangan Diri','Sejarah','Agama','Komik','Lainnya'];
 ?>
 <form method="post" class="card form-card" autocomplete="off">

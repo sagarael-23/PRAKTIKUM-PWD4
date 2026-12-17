@@ -2,6 +2,7 @@
   <footer class="footer">&copy; <?= date('Y') ?> PustakaKu · Sistem Perpustakaan Sederhana (PHP &amp; MySQL)</footer>
 </div>
 
+<!-- TOAST -->
 <?php if (!empty($_SESSION['flash'])): $f = $_SESSION['flash']; unset($_SESSION['flash']); ?>
   <div class="toast toast-<?= e($f['type']) ?>" id="toast">
     <span class="toast-ic"><?= icon($f['type'] === 'success' ? 'check' : 'alert', 18) ?></span>
@@ -10,6 +11,7 @@
   </div>
 <?php endif; ?>
 
+<!-- MODAL KONFIRMASI HAPUS -->
 <div class="modal" id="modalHapus" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="modal-box">
     <div class="modal-ic"><?= icon('trash', 26) ?></div>
@@ -35,6 +37,10 @@
     var d=document.documentElement, n=d.getAttribute('data-theme')==='dark'?'light':'dark';
     d.setAttribute('data-theme',n); try{localStorage.setItem('theme',n)}catch(e){}
   };
+
+  var um=$('#userMenu');
+  $('#btnUser').onclick=function(ev){ev.stopPropagation();um.classList.toggle('open')};
+  document.addEventListener('click',function(){um.classList.remove('open')});
 
   var t=$('#toast'); if(t) setTimeout(function(){t.classList.add('hide');setTimeout(function(){t.remove()},400)},4000);
 

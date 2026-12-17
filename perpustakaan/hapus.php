@@ -1,5 +1,8 @@
 <?php
+// DELETE - hapus buku (hanya lewat POST agar aman)
 require_once 'config/koneksi.php';
+require_once 'config/auth.php';
+wajib_login();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = (int)($_POST['id'] ?? 0);

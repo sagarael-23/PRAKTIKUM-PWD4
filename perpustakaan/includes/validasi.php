@@ -1,4 +1,5 @@
 <?php
+// Ambil & validasi input buku dari $_POST
 function ambil_input_buku(): array {
     $f = ['kode_buku','judul','penulis','penerbit','tahun_terbit','edisi','kategori','stok'];
     $d = [];

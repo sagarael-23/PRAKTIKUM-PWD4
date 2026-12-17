@@ -3,6 +3,8 @@
 $judul_halaman = 'Edit Buku';
 $halaman_aktif = 'buku';
 require_once 'config/koneksi.php';
+require_once 'config/auth.php';
+wajib_login();
 require_once 'includes/validasi.php';
 
 $id = (int)($_GET['id'] ?? 0);

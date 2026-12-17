@@ -1,7 +1,10 @@
 <?php
+// Dashboard: ringkasan perpustakaan
 $judul_halaman = 'Dashboard';
 $halaman_aktif = 'dashboard';
 require_once 'config/koneksi.php';
+require_once 'config/auth.php';
+wajib_login();
 
 $s = $pdo->query('SELECT COUNT(*) AS judul, COALESCE(SUM(stok),0) AS eks,
                   COALESCE(SUM(stok BETWEEN 1 AND 2),0) AS menipis, COALESCE(SUM(stok = 0),0) AS habis FROM buku')->fetch();
@@ -17,7 +20,7 @@ include 'includes/header.php';
 ?>
 <section class="hero">
   <div>
-    <h1><?= $salam ?>, Admin! 👋</h1>
+    <h1><?= $salam ?>, <?= e(explode(' ', $_SESSION['user']['nama'])[0]) ?>! 👋</h1>
     <p>Kelola koleksi buku perpustakaan dengan mudah. Saat ini ada <b><?= (int)$s['judul'] ?> judul</b> dengan total <b><?= (int)$s['eks'] ?> eksemplar</b>.</p>
     <div class="hero-actions">
       <a href="tambah.php" class="btn btn-light"><?= icon('plus', 18) ?> Tambah Buku</a>

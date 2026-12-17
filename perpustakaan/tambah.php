@@ -1,7 +1,10 @@
 <?php
+// CREATE - tambah buku baru
 $judul_halaman = 'Tambah Buku';
 $halaman_aktif = 'tambah';
 require_once 'config/koneksi.php';
+require_once 'config/auth.php';
+wajib_login();
 require_once 'includes/validasi.php';
 
 $mode = 'tambah';
